@@ -1,0 +1,78 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "bs-referees",
+  "name": "Schiedsrichter-Aufstellung",
+  "version": "1",
+  "description": "Titel und Liste der Offiziellen",
+  "main": "referees.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "Titel",
+        "default": "Schiedsrichter"
+      },
+      "rows": {
+        "type": "array",
+        "title": "Offizielle",
+        "items": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "type": "string",
+              "title": "Rolle",
+              "default": ""
+            },
+            "name": {
+              "type": "string",
+              "title": "Name",
+              "default": ""
+            }
+          }
+        },
+        "default": []
+      },
+      "style": {
+        "type": "object",
+        "title": "Look",
+        "description": "Farben, Schrift, Zeiten, Position",
+        "properties": {
+          "accent": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Akzentfarbe"
+          },
+          "homeStripe": {
+            "type": "string",
+            "default": "#000000",
+            "title": "Streifen Heim"
+          },
+          "awayStripe": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Streifen Gast"
+          },
+          "font": {
+            "type": "string",
+            "default": "Barlow Condensed",
+            "title": "Schrift"
+          },
+          "inMs": {
+            "type": "number",
+            "default": 400,
+            "title": "Einfahrt ms (Vielfaches von 20)"
+          },
+          "outMs": {
+            "type": "number",
+            "default": 280,
+            "title": "Ausfahrt ms (Vielfaches von 20)"
+          }
+        }
+      }
+    }
+  }
+}

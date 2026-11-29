@@ -1,0 +1,104 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "bs-fulltime",
+  "name": "Endstand / Halbzeit",
+  "version": "1",
+  "description": "Ergebnisbalken mit Torschützen",
+  "main": "fulltime.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "label": {
+        "type": "string",
+        "title": "Titel",
+        "default": "ENDSTAND"
+      },
+      "homeName": {
+        "type": "string",
+        "title": "Heim",
+        "default": ""
+      },
+      "awayName": {
+        "type": "string",
+        "title": "Gast",
+        "default": ""
+      },
+      "homeScore": {
+        "type": "number",
+        "title": "Tore Heim",
+        "default": 0
+      },
+      "awayScore": {
+        "type": "number",
+        "title": "Tore Gast",
+        "default": 0
+      },
+      "homeLogo": {
+        "type": "string",
+        "title": "Logo Heim (URL)",
+        "default": ""
+      },
+      "awayLogo": {
+        "type": "string",
+        "title": "Logo Gast (URL)",
+        "default": ""
+      },
+      "homeScorers": {
+        "type": "array",
+        "title": "Torschützen Heim",
+        "items": {
+          "type": "string"
+        },
+        "default": []
+      },
+      "awayScorers": {
+        "type": "array",
+        "title": "Torschützen Gast",
+        "items": {
+          "type": "string"
+        },
+        "default": []
+      },
+      "style": {
+        "type": "object",
+        "title": "Look",
+        "description": "Farben, Schrift, Zeiten, Position",
+        "properties": {
+          "accent": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Akzentfarbe"
+          },
+          "homeStripe": {
+            "type": "string",
+            "default": "#000000",
+            "title": "Streifen Heim"
+          },
+          "awayStripe": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Streifen Gast"
+          },
+          "font": {
+            "type": "string",
+            "default": "Barlow Condensed",
+            "title": "Schrift"
+          },
+          "inMs": {
+            "type": "number",
+            "default": 400,
+            "title": "Einfahrt ms (Vielfaches von 20)"
+          },
+          "outMs": {
+            "type": "number",
+            "default": 280,
+            "title": "Ausfahrt ms (Vielfaches von 20)"
+          }
+        }
+      }
+    }
+  }
+}

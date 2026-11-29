@@ -1,0 +1,68 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "bs-slomo",
+  "name": "Slomo-Trenner",
+  "version": "1",
+  "description": "Neutraler Trenner mit Alpha, einmal abspielen",
+  "main": "slomo.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "title": "Text",
+        "default": "SLOW MOTION"
+      },
+      "logo": {
+        "type": "string",
+        "title": "Logo (URL)",
+        "default": ""
+      },
+      "durationMs": {
+        "type": "number",
+        "title": "Dauer ms (Vielfaches von 20)",
+        "default": 1200
+      },
+      "style": {
+        "type": "object",
+        "title": "Look",
+        "description": "Farben, Schrift, Zeiten, Position",
+        "properties": {
+          "accent": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Akzentfarbe"
+          },
+          "homeStripe": {
+            "type": "string",
+            "default": "#000000",
+            "title": "Streifen Heim"
+          },
+          "awayStripe": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Streifen Gast"
+          },
+          "font": {
+            "type": "string",
+            "default": "Barlow Condensed",
+            "title": "Schrift"
+          },
+          "inMs": {
+            "type": "number",
+            "default": 400,
+            "title": "Einfahrt ms (Vielfaches von 20)"
+          },
+          "outMs": {
+            "type": "number",
+            "default": 280,
+            "title": "Ausfahrt ms (Vielfaches von 20)"
+          }
+        }
+      }
+    }
+  }
+}

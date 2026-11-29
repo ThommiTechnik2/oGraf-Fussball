@@ -1,0 +1,146 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "bs-lineup",
+  "name": "Aufstellung",
+  "version": "1",
+  "description": "Formation auf Perspektiv-Spielfeld aus Position und System, mit Ersatzbank und Trainer",
+  "main": "lineup.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "teamName": {
+        "type": "string",
+        "title": "Team",
+        "default": ""
+      },
+      "logo": {
+        "type": "string",
+        "title": "Wappen (URL)",
+        "default": ""
+      },
+      "formation": {
+        "type": "string",
+        "title": "System, z. B. 4-2-3-1",
+        "default": ""
+      },
+      "shirt": {
+        "type": "string",
+        "title": "Trikotfarbe",
+        "default": "#C1121F"
+      },
+      "shirtText": {
+        "type": "string",
+        "title": "Nummernfarbe",
+        "default": "#ffffff"
+      },
+      "gkShirt": {
+        "type": "string",
+        "title": "Torwartfarbe",
+        "default": "#FFD60A"
+      },
+      "starters": {
+        "type": "array",
+        "title": "Startelf",
+        "items": {
+          "type": "object",
+          "properties": {
+            "nr": {
+              "type": "string",
+              "title": "Nr",
+              "default": ""
+            },
+            "last": {
+              "type": "string",
+              "title": "Nachname",
+              "default": ""
+            },
+            "position": {
+              "type": "string",
+              "title": "Position (Kürzel)",
+              "default": ""
+            },
+            "line": {
+              "type": "number",
+              "title": "Reihe"
+            },
+            "captain": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "default": []
+      },
+      "bench": {
+        "type": "array",
+        "title": "Ersatzbank",
+        "items": {
+          "type": "object",
+          "properties": {
+            "nr": {
+              "type": "string",
+              "title": "Nr",
+              "default": ""
+            },
+            "last": {
+              "type": "string",
+              "title": "Nachname",
+              "default": ""
+            }
+          }
+        },
+        "default": []
+      },
+      "coach": {
+        "type": "string",
+        "title": "Trainer",
+        "default": ""
+      },
+      "benchTitle": {
+        "type": "string",
+        "title": "Titel Ersatzbank",
+        "default": "Ersatzbank"
+      },
+      "style": {
+        "type": "object",
+        "title": "Look",
+        "description": "Farben, Schrift, Zeiten, Position",
+        "properties": {
+          "accent": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Akzentfarbe"
+          },
+          "homeStripe": {
+            "type": "string",
+            "default": "#000000",
+            "title": "Streifen Heim"
+          },
+          "awayStripe": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Streifen Gast"
+          },
+          "font": {
+            "type": "string",
+            "default": "Barlow Condensed",
+            "title": "Schrift"
+          },
+          "inMs": {
+            "type": "number",
+            "default": 400,
+            "title": "Einfahrt ms (Vielfaches von 20)"
+          },
+          "outMs": {
+            "type": "number",
+            "default": 280,
+            "title": "Ausfahrt ms (Vielfaches von 20)"
+          }
+        }
+      }
+    }
+  }
+}

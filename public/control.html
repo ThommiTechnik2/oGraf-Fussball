@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Grafik-Steuerung</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#12151c; --card:#1b2030; --line:#2c3347; --txt:#e8ebf2; --mut:#8b93a8; --btn:#2a3248; --on:#f25f0c; --ok:#2ec4b6; --bad:#e63946; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:15px/1.3 system-ui,Arial,sans-serif; }
+  header { display:flex; align-items:center; gap:18px; padding:10px 16px; background:#0c0e14; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  #clock { font:700 28px ui-monospace,Menlo,monospace; } #score { font:700 28px ui-monospace,Menlo,monospace; }
+  #conn { margin-left:auto; font-size:13px; color:var(--mut); } #conn.ok { color:var(--ok); }
+  main { display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:12px; padding:12px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; }
+  section h2 { margin:0 0 10px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--mut); font-weight:600; }
+  .g { display:flex; flex-wrap:wrap; gap:6px; }
+  button { background:var(--btn); color:var(--txt); border:1px solid transparent; border-radius:7px; padding:9px 12px; font:inherit; cursor:pointer; min-height:40px; }
+  button:hover { border-color:#4a5473; } button:active { transform:translateY(1px); }
+  button.on { background:var(--on); color:#fff; } button.warn { background:#5a1d24; } button.big { flex:1; min-width:110px; }
+  button.y { background:#7a6a00; } button.r { background:#7a1d24; }
+  .row { display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+  .lbl { color:var(--mut); font-size:13px; min-width:70px; }
+  #players { display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:4px; max-height:300px; overflow:auto; margin-bottom:8px; }
+  #players button { text-align:left; padding:6px 8px; min-height:34px; font-size:14px; } #players button.sel { background:var(--on); } #players button.bench { opacity:.65; }
+  .tabs button.on { background:var(--on); }
+  .sel-info { margin:0 0 8px; font-size:18px; font-weight:600; }
+  .pend { color:var(--ok); font-size:13px; margin-left:6px; }
+  #prev { width:100%; aspect-ratio:16/9; border:1px solid var(--line); border-radius:8px; background:repeating-conic-gradient(#2a3a2a 0 25%,#243324 0 50%) 0 0/24px 24px; overflow:hidden; position:relative; }
+  #prev iframe { width:1920px; height:1080px; border:0; transform-origin:0 0; position:absolute; left:0; top:0; pointer-events:none; }
+  .wide { grid-column:1/-1; }
+  small { color:var(--mut); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Grafik-Steuerung</h1>
+  <span id="score">0 : 0</span><span id="clock">00:00</span>
+  <span id="conn">verbinde …</span>
+</header>
+<main>
+  <section>
+    <h2>Grafiken</h2>
+    <div class="g" id="show"></div>
+    <div class="g" style="margin-top:10px"><button class="big" data-api="slomo">Slomo-Trenner</button><button class="big warn" data-api="hide-all">Alles aus</button></div>
+  </section>
+
+  <section>
+    <h2>Spielstand</h2>
+    <div class="row"><span class="lbl" id="nH">Heim</span><button data-api="goal/H">Tor +</button><button data-api="goal/H/own">Eigentor</button><button data-api="goal/H/undo">Tor −</button><button data-api="score/H/1">+1</button><button data-api="score/H/-1">−1</button></div>
+    <div class="row"><span class="lbl" id="nA">Gast</span><button data-api="goal/A">Tor +</button><button data-api="goal/A/own">Eigentor</button><button data-api="goal/A/undo">Tor −</button><button data-api="score/A/1">+1</button><button data-api="score/A/-1">−1</button></div>
+    <small>„Tor +" trägt den gewählten Spieler als Schützen ein (wenn aus dem Team). „+1/−1" ändert nur die Zahl.</small>
+    <div class="g" style="margin-top:8px"><button data-api="fulltime/half" data-key="ft-half">Halbzeit</button><button data-api="fulltime/final" data-key="ft-final">Endstand</button></div>
+  </section>
+
+  <section>
+    <h2>Uhr und Nachspielzeit</h2>
+    <div class="row"><button class="big" data-api="clock/start">Start</button><button class="big" data-api="clock/pause">Pause</button></div>
+    <div class="row"><span class="lbl">Halbzeit</span><button data-api="clock/half/1">1. HZ (0:00)</button><button data-api="clock/half/2">2. HZ</button></div>
+    <div class="row"><span class="lbl">Korrektur</span><button data-api="clock/adjust/-60">−1 min</button><button data-api="clock/adjust/-1">−1 s</button><button data-api="clock/adjust/1">+1 s</button><button data-api="clock/adjust/60">+1 min</button></div>
+    <div class="row"><span class="lbl">Setzen</span><input id="setMin" type="number" value="45" style="width:64px;padding:8px;background:#0c0e14;color:#fff;border:1px solid var(--line);border-radius:6px">:<input id="setSec" type="number" value="0" style="width:64px;padding:8px;background:#0c0e14;color:#fff;border:1px solid var(--line);border-radius:6px"><button id="setBtn">OK</button></div>
+    <div class="row"><span class="lbl">Nachspiel</span><button data-api="stoppage/adjust/-1">−</button><b id="stp" style="min-width:36px;text-align:center">+0</b><button data-api="stoppage/adjust/1">+</button><button data-api="stoppage/toggle" data-key="stoppage">Anzeigen</button></div>
+  </section>
+
+  <section class="wide">
+    <h2>Spieler</h2>
+    <div class="row tabs"><button id="tabH" data-api="select/team/H"></button><button id="tabA" data-api="select/team/A"></button>
+      <span style="flex:1"></span><button data-api="select/step/-1">◀</button><button data-api="select/step/1">▶</button></div>
+    <div id="players"></div>
+    <p class="sel-info">Gewählt: <span id="selName">–</span></p>
+    <div class="g">
+      <button data-api="player/toggle" data-key="player">Vorstellung</button>
+      <button data-api="lowerthird/spieler" data-key="lt-spieler">Bauchbinde</button>
+      <button class="y" data-api="card/yellow">Gelb</button><button class="r" data-api="card/red">Rot</button><button data-api="card/yellow/off" data-key="card">Karte aus</button>
+      <button data-api="sub/out">Wechsel: raus</button><button data-api="sub/confirm">Wechsel: rein ✓</button><button data-api="sub/cancel">Abbrechen</button><button data-api="sub/hide" data-key="sub">Wechsel aus</button>
+      <span class="pend" id="pend"></span>
+    </div>
+    <small>Ablauf Wechsel: Spieler wählen → „raus" → Einwechsler wählen → „rein ✓". Weitere Wechsel bei stehender Grafik werden angehängt.</small>
+  </section>
+
+  <section>
+    <h2>Bauchbinden</h2>
+    <div class="g" id="lt"></div>
+    <div class="g" style="margin-top:8px"><button data-api="lowerthird-off">Bauchbinde aus</button></div>
+  </section>
+
+  <section>
+    <h2>Ergebnisse und Social</h2>
+    <div class="g" id="res"></div><div class="g" id="soc" style="margin-top:8px"></div>
+  </section>
+
+  <section>
+    <h2>Vorschau</h2>
+    <div id="prev"><iframe src="/" id="frame"></iframe></div>
+    <div class="g" style="margin-top:8px"><button data-api="reload">Excel neu laden</button></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+let S = null, offset = 0, built = "";
+const call = (p) => fetch("/api/" + p).then((r) => r.json()).then((j) => { if (!j.ok && j.error) flash(j.error); }).catch(() => flash("Server nicht erreichbar"));
+function flash(t) { const c = $("conn"); c.textContent = t; c.style.color = "#e63946"; setTimeout(() => { c.style.color = ""; c.textContent = "verbunden"; }, 2500); }
+document.addEventListener("click", (e) => { const b = e.target.closest("button[data-api]"); if (b) call(b.dataset.api); });
+$("setBtn").onclick = () => call(`clock/set/${+$("setMin").value || 0}/${+$("setSec").value || 0}`);
+const btn = (api, label, key) => `<button data-api="${api}" data-key="${key}">${esc(label)}</button>`;
+
+function build(st) {
+  const m = st.data.match, d = st.data;
+  $("nH").textContent = m.home_short || "Heim"; $("nA").textContent = m.away_short || "Gast";
+  $("show").innerHTML = [["show/scorebug/toggle","Scorebug","scorebug"],["show/lineup-h/toggle","Aufstellung " + (m.home_short||"H"),"lineupH"],["show/lineup-a/toggle","Aufstellung " + (m.away_short||"A"),"lineupA"],["show/referees/toggle","Schiedsrichter","referees"]].map((x) => btn(...x)).join("");
+  const lt = [["komm","Komm"],["komm2","Komm + Experte"],["experte","Experte"],["reporter","Reporter"]].map(([k,l]) => btn("lowerthird/" + k, l, "lt-" + k));
+  d.presets.forEach((p) => lt.push(btn("lowerthird/preset/" + p.id, p.id + " (" + p.cols.length + ")", "lt-preset" + p.id)));
+  $("lt").innerHTML = lt.join("");
+  $("res").innerHTML = d.results.map((r) => btn("results/" + r.id, "Ergebnisse: " + r.id, "res-" + r.id)).join("");
+  $("soc").innerHTML = d.social.map((r) => btn("social/" + r.id, "Social: " + r.id, "soc-" + r.id)).join("");
+  $("tabH").textContent = m.home_name || "Heim"; $("tabA").textContent = m.away_name || "Gast";
+}
+function mmss(ms) { const t = Math.max(0, Math.floor(ms / 1000)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }
+
+function render(st) {
+  S = st;
+  const sig = JSON.stringify([st.data.presets, st.data.results, st.data.social, st.data.match]);
+  if (sig !== built) { built = sig; build(st); }
+  const sh = st.show, active = {
+    scorebug: sh.scorebug, lineupH: sh.lineupH, lineupA: sh.lineupA, referees: sh.referees, stoppage: st.stoppage.visible, player: sh.player, card: sh.card, sub: sh.sub,
+    "ft-half": sh.fulltime && sh.fulltime.kind === "half", "ft-final": sh.fulltime && sh.fulltime.kind === "final",
+  };
+  if (sh.lowerthird) active["lt-" + sh.lowerthird.key] = true;
+  if (sh.results) active["res-" + sh.results.id] = true;
+  if (sh.social) active["soc-" + sh.social.id] = true;
+  document.querySelectorAll("button[data-key]").forEach((b) => b.classList.toggle("on", !!active[b.dataset.key]));
+  $("score").textContent = st.score.H + " : " + st.score.A;
+  $("stp").textContent = "+" + st.stoppage.minutes;
+  $("tabH").classList.toggle("on", st.select.team === "H"); $("tabA").classList.toggle("on", st.select.team === "A");
+  const list = st.data.players.filter((p) => p.team === st.select.team);
+  $("players").innerHTML = list.map((p, i) => `<button class="${i === st.select.index ? "sel" : ""} ${p.starter ? "" : "bench"}" data-api="select/nr/${st.select.team}/${p.nr}">${esc(p.nr)} ${esc(p.last)}${p.captain ? " (C)" : ""}</button>`).join("");
+  $("selName").textContent = st.select.label;
+  $("pend").textContent = st.pendingOut ? "raus: " + st.pendingOut : "";
+}
+function tick() {
+  if (!S) return;
+  const c = S.clock, ms = c.ms + (c.running ? Date.now() + offset - c.serverTime : 0);
+  $("clock").textContent = mmss(ms) + (c.running ? " ▶" : " ❚❚");
+}
+setInterval(tick, 200);
+function fit() { const p = $("prev"), f = $("frame"); f.style.transform = `scale(${p.clientWidth / 1920})`; }
+addEventListener("resize", fit); fit();
+function connect() {
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  ws.onopen = () => { $("conn").textContent = "verbunden"; $("conn").className = "ok"; };
+  ws.onmessage = (e) => { const msg = JSON.parse(e.data); offset = msg.state.clock.serverTime - Date.now(); if (msg.type === "tick") { S = msg.state; return; } render(msg.state); };
+  ws.onclose = () => { $("conn").textContent = "getrennt"; $("conn").className = ""; setTimeout(connect, 1000); };
+}
+connect();
+</script>
+</body>
+</html>

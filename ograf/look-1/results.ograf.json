@@ -1,0 +1,93 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "bs-results",
+  "name": "Ergebnis-Tabelle",
+  "version": "1",
+  "description": "Tabelle mit Titel, Logo und beliebig vielen Ergebniszeilen",
+  "main": "results.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "title": "Titel",
+        "default": "Ergebnisse"
+      },
+      "logo": {
+        "type": "string",
+        "title": "Logo (URL)",
+        "default": ""
+      },
+      "rows": {
+        "type": "array",
+        "title": "Zeilen",
+        "items": {
+          "type": "object",
+          "properties": {
+            "home": {
+              "type": "string",
+              "title": "Heim",
+              "default": ""
+            },
+            "homeScore": {
+              "type": "number",
+              "title": "Tore Heim",
+              "default": 0
+            },
+            "awayScore": {
+              "type": "number",
+              "title": "Tore Gast",
+              "default": 0
+            },
+            "away": {
+              "type": "string",
+              "title": "Gast",
+              "default": ""
+            }
+          }
+        },
+        "default": []
+      },
+      "style": {
+        "type": "object",
+        "title": "Look",
+        "description": "Farben, Schrift, Zeiten, Position",
+        "properties": {
+          "accent": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Akzentfarbe"
+          },
+          "homeStripe": {
+            "type": "string",
+            "default": "#000000",
+            "title": "Streifen Heim"
+          },
+          "awayStripe": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Streifen Gast"
+          },
+          "font": {
+            "type": "string",
+            "default": "Barlow Condensed",
+            "title": "Schrift"
+          },
+          "inMs": {
+            "type": "number",
+            "default": 400,
+            "title": "Einfahrt ms (Vielfaches von 20)"
+          },
+          "outMs": {
+            "type": "number",
+            "default": 280,
+            "title": "Ausfahrt ms (Vielfaches von 20)"
+          }
+        }
+      }
+    }
+  }
+}

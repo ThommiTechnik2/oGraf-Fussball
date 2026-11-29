@@ -1,0 +1,118 @@
+{
+  "$schema": "https://ograf.ebu.io/v1/specification/json-schemas/graphics/schema.json",
+  "id": "bs-player",
+  "name": "Spielervorstellung",
+  "version": "1",
+  "description": "Bauchbinde mit Foto, Nummer, Name, Team und Statistik",
+  "main": "player.mjs",
+  "supportsRealTime": true,
+  "supportsNonRealTime": false,
+  "stepCount": 1,
+  "schema": {
+    "type": "object",
+    "properties": {
+      "nr": {
+        "type": "string",
+        "title": "Nummer",
+        "default": "9"
+      },
+      "first": {
+        "type": "string",
+        "title": "Vorname",
+        "default": ""
+      },
+      "last": {
+        "type": "string",
+        "title": "Nachname",
+        "default": "Name"
+      },
+      "teamName": {
+        "type": "string",
+        "title": "Team",
+        "default": ""
+      },
+      "position": {
+        "type": "string",
+        "title": "Position",
+        "default": ""
+      },
+      "age": {
+        "type": "string",
+        "title": "Alter",
+        "default": ""
+      },
+      "games": {
+        "type": "string",
+        "title": "Spiele",
+        "default": ""
+      },
+      "goals": {
+        "type": "string",
+        "title": "Tore",
+        "default": ""
+      },
+      "labelAge": {
+        "type": "string",
+        "title": "Text Alter",
+        "default": "Alter"
+      },
+      "labelGames": {
+        "type": "string",
+        "title": "Text Spiele",
+        "default": "Spiele"
+      },
+      "labelGoals": {
+        "type": "string",
+        "title": "Text Tore",
+        "default": "Tore"
+      },
+      "photo": {
+        "type": "string",
+        "title": "Foto (URL)",
+        "default": ""
+      },
+      "logo": {
+        "type": "string",
+        "title": "Wappen (URL)",
+        "default": ""
+      },
+      "style": {
+        "type": "object",
+        "title": "Look",
+        "description": "Farben, Schrift, Zeiten, Position",
+        "properties": {
+          "accent": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Akzentfarbe"
+          },
+          "homeStripe": {
+            "type": "string",
+            "default": "#000000",
+            "title": "Streifen Heim"
+          },
+          "awayStripe": {
+            "type": "string",
+            "default": "#F25F0C",
+            "title": "Streifen Gast"
+          },
+          "font": {
+            "type": "string",
+            "default": "Barlow Condensed",
+            "title": "Schrift"
+          },
+          "inMs": {
+            "type": "number",
+            "default": 400,
+            "title": "Einfahrt ms (Vielfaches von 20)"
+          },
+          "outMs": {
+            "type": "number",
+            "default": 280,
+            "title": "Ausfahrt ms (Vielfaches von 20)"
+          }
+        }
+      }
+    }
+  }
+}

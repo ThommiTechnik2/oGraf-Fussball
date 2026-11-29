@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>OGraf-Host</title>
+<style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent}#layer{position:absolute;inset:0}</style>
+</head>
+<body>
+<div id="layer"></div>
+<script type="module">
+/* OGraf-Host: lädt die Pakete aus /ograf/<look>/, setzt Daten per load/updateAction und steuert play/stop nach dem Serverzustand. */
+const layer = document.getElementById("layer");
+const look = new URLSearchParams(location.search).get("look") || "look-1";
+const media = (p) => (p ? location.origin + "/media/" + encodeURI(p) : "");
+let offset = 0, queue = Promise.resolve(), lastSlomo = null;
+const G = {}; // id -> { el, on, key }
+
+async function ensure(id, file, data) {
+  if (G[id]) return G[id];
+  const manifest = await (await fetch(`/ograf/${look}/${file}.ograf.json`)).json();
+  const mod = await import(`/ograf/${look}/${manifest.main}`);
+  const tag = "bs-" + file;
+  if (!customElements.get(tag)) customElements.define(tag, mod.default);
+  const el = document.createElement(tag);
+  layer.appendChild(el);
+  await el.load({ data, renderType: "realtime", renderCharacteristics: { resolution: { width: 1920, height: 1080 }, frameRate: 50 } });
+  return (G[id] = { el, on: false, key: JSON.stringify(data) });
+}
+/* Grafik steuern: Daten nur bei Änderung senden, dann ein-/ausfahren */
+async function drive(id, file, want, data) {
+  if (!want && !G[id]) return;
+  const g = await ensure(id, file, data), key = JSON.stringify(data);
+  if (key !== g.key) { g.key = key; await g.el.updateAction({ data }); }
+  if (want && !g.on) { g.on = true; g.el.playAction({}); }
+  else if (!want && g.on) { g.on = false; g.el.stopAction({}); }
+}
+
+const styleOf = (d, m) => ({ accent: d.color_accent, timeBg: d.color_time_bg, timeText: d.color_time_text, nameBg: d.color_name_bg, nameText: d.color_name_text,
+  scoreBg: d.color_score_bg, scoreText: d.color_score_text, dark: d.color_bar_dark, grey: d.color_bar_grey, ltBg: d.color_lt_bg, ltText: d.color_lt_text,
+  ltLogoBg: d.color_lt_logo_bg, yellow: d.color_yellow_card, red: d.color_red_card, subIn: d.color_sub_in, subOut: d.color_sub_out, line: d.color_pitch_line,
+  homeStripe: m.home_stripe, awayStripe: m.away_stripe, font: d.font_main,
+  inMs: Number(d.anim_in_ms) || 400, outMs: Number(d.anim_out_ms) || 280, staggerMs: d.anim_stagger_ms === "" ? 60 : Number(d.anim_stagger_ms),
+  sbX: Number(d.scorebug_x) || 96, sbY: Number(d.scorebug_y) || 54, ltCx: Number(d.lowerthird_cx) || 976, ltY: Number(d.lowerthird_y) || 896 });
+
+function periodEnd(st) {
+  const m = st.data.match, len = Number(m.half_length_min || 45), s2 = Number(m.second_half_start_min || len);
+  return (st.clock.half === 2 ? s2 + len : len) * 60000;
+}
+const sideKey = (t) => (t === "A" ? "away" : "home");
+const crestOf = (st, t) => { const m = st.data.match, k = sideKey(t); return { color: m[k + "_shirt"] || "#555555", text: m[k + "_shirt_text"] || "#ffffff", logo: media(m[k + "_logo"]) }; };
+function scorers(st, team) {
+  const by = new Map();
+  for (const e of st.events) if (e.type === "goal" && e.team === team && (e.name || e.own)) {
+    const k = (e.name || "") + (e.own ? " (EG)" : ""); by.set(k, [...(by.get(k) || []), e.minute]);
+  }
+  return [...by].map(([n, mins]) => `${n} ${mins.join(" ")}`);
+}
+
+async function apply(st) {
+  const d = st.data.design, m = st.data.match, style = styleOf(d, m), sh = st.show, S = { style };
+
+  // Scorebug (blendet bei Karte/Wechsel aus, wenn so eingestellt)
+  const hold = String(d.hide_scorebug_on_card || "J").toUpperCase() === "J" && (sh.card || sh.sub);
+  await drive("scorebug", "scorebug", !!sh.scorebug && !hold, { homeShort: m.home_short, awayShort: m.away_short, homeScore: st.score.H, awayScore: st.score.A,
+    periodEndMs: periodEnd(st), stoppageVisible: !!st.stoppage.visible, stoppageMinutes: st.stoppage.minutes, competitionLogo: media(d.logo_competition),
+    clock: { ms: st.clock.ms, running: st.clock.running, serverTime: st.clock.serverTime }, clockOffset: offset, style });
+
+  // Bauchbinde
+  const lt = sh.lowerthird;
+  await drive("lowerthird", "lowerthird", !!lt, lt ? { columns: lt.cols.map((c) => ({ name: c.name, function: c.sub })), logo: media(lt.logo || d.logo_lowerthird), style } : { style });
+
+  // Spielervorstellung
+  const p = sh.player;
+  await drive("player", "player", !!p, p ? { nr: String(p.nr), first: p.first, last: p.last, teamName: p.teamName, position: p.pos, age: String(p.age ?? ""), games: String(p.games ?? ""),
+    goals: String(p.goals ?? ""), labelAge: d.label_age || "Alter", labelGames: d.label_games || "Spiele", labelGoals: d.label_goals || "Tore", photo: media(p.photo), logo: media(m[sideKey(p.team) + "_logo"]), style } : { style });
+
+  // Karte
+  const c = sh.card;
+  await drive("card", "card", !!c, c ? { color: c.color === "red" ? "red" : "yellow", nr: String(c.nr), name: c.name, labelYellow: d.label_yellow || "GELBE KARTE", labelRed: d.label_red || "ROTE KARTE", crest: crestOf(st, c.team), style } : { style });
+
+  // Auswechslung
+  const s = sh.sub;
+  await drive("sub", "substitution", !!s, s ? { pairs: s.pairs.map((x) => ({ out: { nr: String(x.out.nr), name: x.out.name }, in: { nr: String(x.in.nr), name: x.in.name } })), run: s.run,
+    phaseMs: Number(d.sub_phase_ms) || 4000, labelOut: d.label_out || "SPIELER RAUS", labelIn: d.label_in || "SPIELER REIN", crest: crestOf(st, s.team), style } : { style });
+
+  // Endstand / Halbzeit
+  const f = sh.fulltime;
+  await drive("fulltime", "fulltime", !!f, f ? { label: f.kind === "half" ? d.label_half || "HALBZEIT" : d.label_final || "ENDSTAND", homeName: m.home_name, awayName: m.away_name,
+    homeScore: st.score.H, awayScore: st.score.A, homeLogo: media(m.home_logo), awayLogo: media(m.away_logo), homeScorers: scorers(st, "H"), awayScorers: scorers(st, "A"), style } : { style });
+
+  // Ergebnis-Tabelle, Social
+  const r = sh.results;
+  await drive("results", "results", !!r, r ? { title: r.title, logo: media(r.logo), rows: r.rows.map((x) => ({ home: x.home, homeScore: Number(x.h) || 0, awayScore: Number(x.a) || 0, away: x.away })), style } : { style });
+  const so = sh.social;
+  await drive("social", "social", !!so, so ? { line1: so.t1, icon1: media(so.i1), line2: so.t2, icon2: media(so.i2), style } : { style });
+
+  // Schiedsrichter
+  await drive("referees", "referees", !!sh.referees, { title: d.label_referee || "Schiedsrichter", style,
+    rows: [["Schiedsrichter", m.referee], ["Assistent", m.referee_assistant_1], ["Assistent", m.referee_assistant_2], ["Vierter Offizieller", m.referee_fourth], ["Video-Assistent", m.referee_var]].filter((x) => x[1]).map((x) => ({ role: x[0], name: x[1] })) });
+
+  // Aufstellungen
+  for (const [id, t, flag] of [["lineupH", "H", sh.lineupH], ["lineupA", "A", sh.lineupA]]) {
+    const k = sideKey(t), staff = st.data.staff.find((x) => x.team === t && /trainer/i.test(x.role) && !/co/i.test(x.role)), pl = st.data.players.filter((x) => x.team === t);
+    await drive(id, "lineup", !!flag, { teamName: m[k + "_name"], logo: media(m[k + "_logo"]), formation: String(m[k + "_formation"] || "").trim(), shirt: m[k + "_shirt"] || "#C1121F", shirtText: m[k + "_shirt_text"] || "#ffffff",
+      gkShirt: m[k + "_gk_shirt"] || "#FFD60A", benchTitle: d.label_bench || "Ersatzbank", coach: staff ? staff.name : "", style,
+      starters: pl.filter((x) => x.starter).map((x) => ({ nr: String(x.nr), last: x.last, position: x.pos, line: x.line, captain: !!x.captain })),
+      bench: pl.filter((x) => !x.starter).map((x) => ({ nr: String(x.nr), last: x.last })) });
+  }
+
+  // Slomo-Trenner: bei neuem Zähler einmal abspielen
+  const sd = { text: d.slomo_text || "SLOW MOTION", logo: media(d.slomo_logo), durationMs: Number(d.slomo_duration_ms) || 1200, style };
+  if (lastSlomo === null) lastSlomo = sh.slomo;
+  else if (sh.slomo !== lastSlomo) { lastSlomo = sh.slomo; const g = await ensure("slomo", "slomo", sd); await g.el.updateAction({ data: sd }); g.el.playAction({}); }
+}
+
+function connect() {
+  const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws");
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    offset = msg.state.clock.serverTime - Date.now();
+    if (msg.type === "tick") return;
+    queue = queue.then(() => apply(msg.state)).catch((err) => console.error(err));
+  };
+  ws.onclose = () => setTimeout(connect, 1000);
+}
+connect();
+</script>
+</body>
+</html>
