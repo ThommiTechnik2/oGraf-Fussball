@@ -1,5 +1,6 @@
 // Gemeinsame Basis für alle Grafiken dieses Looks (Web Component, OGraf).
 // Alle Zeiten sind Vielfache von 20 ms (Produktion 50p).
+// Regeln: https://github.com/ebu/ograf/blob/main/v1/specification/docs/Specification.md
 
 export const STYLE_MAP = {
   accent: "--accent", timeBg: "--time-bg", timeText: "--time-text", nameBg: "--name-bg", nameText: "--name-text",
@@ -36,6 +37,7 @@ export class BaseGraphic extends HTMLElement {
 
   async load(params = {}) {
     this.data = { ...(params.data || {}), style: { ...((params.data || {}).style || {}) } };
+    this.on = false; // nach dem Laden ist nichts zu sehen, das nächste Play ist Schritt 0
     this.root.innerHTML = `<style>${BASE_CSS}${this.css}</style><div class="stage"></div>`;
     this.stage = this.root.querySelector(".stage");
     this.applyStyle();
@@ -58,11 +60,31 @@ export class BaseGraphic extends HTMLElement {
   async updateAction(params = {}) {
     const d = params.data || {};
     this.data = { ...this.data, ...d, style: { ...this.data.style, ...(d.style || {}) } };
+    const laufend = params.skipAnimation ? this.animationen() : []; // z. B. eine Einfahrt, die weiterlaufen soll
     this.applyStyle();
     this.render();
+    if (params.skipAnimation) this.ansEnde(laufend);
+    return { statusCode: 200 };
   }
-  async playAction(params = {}) { this.setOn(true); if (!params.skipAnimation) await wait(this.inMs); }
-  async stopAction(params = {}) { this.setOn(false); if (!params.skipAnimation) await wait(this.outMs); }
+  // stepCount 1: Schritt 0 = sichtbar, currentStep undefined = nicht zu sehen.
+  // Zielschritt: goto geht vor, sonst aktueller Schritt + delta. Ab Schritt 1 fährt die Grafik aus.
+  async playAction(params) {
+    const { goto, delta, skipAnimation } = params || {};
+    const ziel = goto != null && goto >= 0 ? goto : (this.on ? 0 : -1) + (delta ?? 1);
+    if (ziel >= 1) return { ...(await this.stopAction({ skipAnimation })), currentStep: undefined };
+    this.setOn(true);
+    if (skipAnimation) this.ansEnde(); else await wait(this.inMs);
+    return { statusCode: 200, currentStep: 0 };
+  }
+  async stopAction(params) {
+    const { skipAnimation } = params || {};
+    this.setOn(false);
+    if (skipAnimation) this.ansEnde(); else await wait(this.outMs);
+    return { statusCode: 200 };
+  }
+  // skipAnimation: CSS-Animationen und -Übergänge springen ans Ende, noch bevor ein Bild gezeichnet wird.
+  animationen() { return this.stage.getAnimations({ subtree: true }); }
+  ansEnde(ausser = []) { for (const a of this.animationen()) if (!ausser.includes(a)) a.finish(); }
   async customAction() {}
   setOn(v) { this.on = v; this.onToggle(v); }
   onToggle(v) { this.stage.querySelectorAll(".wipe, .fade").forEach((e) => e.classList.toggle("on", v)); }

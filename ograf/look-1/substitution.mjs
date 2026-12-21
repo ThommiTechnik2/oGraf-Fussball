@@ -1,4 +1,4 @@
-import { BaseGraphic, esc, crestHtml, EV_CSS, wait } from "./shared.mjs";
+import { BaseGraphic, esc, crestHtml, EV_CSS } from "./shared.mjs";
 // Zeigt erst die Spieler, die rausgehen, nach phaseMs die, die reinkommen. Neuer "run" startet wieder mit RAUS.
 export default class Substitution extends BaseGraphic {
   get css() { return EV_CSS; }
@@ -13,6 +13,10 @@ export default class Substitution extends BaseGraphic {
       `<div class="sub">${pairs.map((p) => `<div>${esc((out ? p.out : p.in).nr)} ${esc(String((out ? p.out : p.in).name || "").toUpperCase())}</div>`).join("")}</div>`;
   }
   arm() { clearTimeout(this.t); if (this.on) this.t = setTimeout(() => { this.phase = "in"; this.render(); }, Number(this.data.phaseMs) || 4000); }
-  async playAction(p) { this.phase = "out"; this.render(); this.setOn(true); this.arm(); if (!(p && p.skipAnimation)) await wait(this.inMs); }
-  async stopAction(p) { clearTimeout(this.t); return super.stopAction(p); }
+  onToggle(v) {
+    clearTimeout(this.t);
+    if (v) { this.phase = "out"; this.render(); }
+    super.onToggle(v);
+    if (v) this.arm();
+  }
 }

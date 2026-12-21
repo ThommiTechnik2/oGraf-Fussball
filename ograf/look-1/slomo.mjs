@@ -1,5 +1,6 @@
 import { BaseGraphic, esc, wait } from "./shared.mjs";
 // Slomo-Trenner mit echtem Alpha: playAction spielt die Sequenz einmal ab und blendet sich selbst aus.
+// Darum stepCount 0 im Manifest: kein Schritt, auf dem die Grafik stehen bleibt, currentStep ist immer undefined.
 export default class Slomo extends BaseGraphic {
   get css() { return `
     .sl { position:absolute; inset:0; visibility:hidden; font-weight:800; }
@@ -22,10 +23,15 @@ export default class Slomo extends BaseGraphic {
     el.querySelector(".label").textContent = d.text || "Slow Motion";
     if (d.logo) { img.style.display = ""; img.src = d.logo; img.onerror = () => (img.style.display = "none"); } else img.style.display = "none";
   }
-  async playAction() {
+  async playAction(params) {
     const el = this.stage.querySelector(".sl"), ms = Number(this.data.durationMs) || 1200;
-    el.classList.remove("play"); void el.offsetWidth; el.classList.add("play");
-    await wait(ms + 40); el.classList.remove("play");
+    const lauf = (this.lauf = (this.lauf || 0) + 1); // Nummer dieses Durchlaufs
+    el.classList.remove("play");
+    if (params && params.skipAnimation) return { statusCode: 200, currentStep: undefined }; // ohne Animation gibt es nichts zu zeigen
+    void el.offsetWidth; el.classList.add("play");
+    await wait(ms + 40);
+    if (lauf === this.lauf) el.classList.remove("play"); // inzwischen neu ausgelöst: der neue Durchlauf räumt selbst auf
+    return { statusCode: 200, currentStep: undefined };
   }
-  async stopAction() { this.stage.querySelector(".sl").classList.remove("play"); }
+  async stopAction() { this.stage.querySelector(".sl").classList.remove("play"); return { statusCode: 200 }; }
 }
