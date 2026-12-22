@@ -4,12 +4,12 @@ Optional: Ist Grist konfiguriert, ersetzt es **nur die Spieler** aus dem Blatt �
 
 ## Einrichten (einmalig)
 
-Dokument-ID und API-Schlüssel kommen in eine Datei **in deinem Benutzerordner**, nicht in den Projektordner (der wird von OneDrive und Git mitgenommen):
+Dokument-ID kommt in eine Datei **in deinem Benutzerordner**, nicht in den Projektordner (der wird von OneDrive und Git mitgenommen):
 
 ```
 cp grist.example.json ~/.fussball-grist.json
 chmod 600 ~/.fussball-grist.json
-open -e ~/.fussball-grist.json      # Schlüssel eintragen, speichern
+open -e ~/.fussball-grist.json      # Dokument-ID eintragen, speichern
 ```
 
 Inhalt der Datei (JSON):
@@ -17,18 +17,25 @@ Inhalt der Datei (JSON):
 | Feld | Bedeutung | Standard |
 |---|---|---|
 | `doc` | Dokument-ID (langer Code in der Grist-Adresse nach `/doc/` bzw. `/o/docs/`) | – (ohne: Grist aus) |
-| `key` | API-Schlüssel (Grist: Profileinstellungen) | – (ohne: Grist aus) |
 | `url` | Adresse des Grist-Servers | `http://localhost:8484` |
 | `table` | Tabellen-ID (nicht der Seitenname); ohne Angabe wird sie automatisch gefunden | automatisch |
 | `pollSec` | alle n Sekunden neu laden (0 = nur bei Bedarf) | `0` |
+| `key` | API-Schlüssel (nur falls abweichend vom gemeinsamen Schlüssel, siehe unten) | – |
 
-Gleichnamige Umgebungsvariablen (`GRIST_DOC`, `GRIST_KEY`, `GRIST_URL`, `GRIST_TABLE`, `GRIST_POLL_SEC`) haben Vorrang vor der Datei, z. B. für einen Test:
+**API-Schlüssel:** Steht nicht in dieser Datei, sondern in `~/.grist_api_key` (eine Datei, die nur den Schlüssel enthält) – einmal pro Rechner, gilt für alle oGraf-Projekte, die denselben Grist-Account nutzen:
+
+```
+echo "DEIN-API-SCHLÜSSEL" > ~/.grist_api_key
+chmod 600 ~/.grist_api_key
+```
+
+Gleichnamige Umgebungsvariablen (`GRIST_DOC`, `GRIST_KEY`, `GRIST_URL`, `GRIST_TABLE`, `GRIST_POLL_SEC`) haben Vorrang vor den Dateien, z. B. für einen Test:
 
 ```
 GRIST_KEY=anderer-schlüssel npm start
 ```
 
-Gesucht wird die Datei in dieser Reihenfolge: `$GRIST_CONFIG`, `~/.fussball-grist.json`, `~/.ballsport-grist.json` (alter Name, funktioniert weiter), `./grist.local.json` (Letztere steht in `.gitignore`, wird aber von OneDrive trotzdem synchronisiert). Ohne Dokument-ID und Schlüssel bleibt Grist aus.
+Gesucht wird die Konfigurationsdatei in dieser Reihenfolge: `$GRIST_CONFIG`, `~/.fussball-grist.json`, `~/.ballsport-grist.json` (alter Name, funktioniert weiter), `./grist.local.json` (Letztere steht in `.gitignore`, wird aber von OneDrive trotzdem synchronisiert). Der Schlüssel: `GRIST_KEY`, Feld `key` in der Konfigurationsdatei, sonst `~/.grist_api_key`. Ohne Dokument-ID und Schlüssel bleibt Grist aus.
 
 ## Start
 

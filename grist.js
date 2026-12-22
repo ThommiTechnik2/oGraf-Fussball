@@ -9,8 +9,12 @@
 //   GRIST_POLL_SEC  optional: alle n Sekunden neu laden (Standard: 0 = nur bei /api/reload)
 //   GRIST_CONFIG    optional: Pfad zu einer Konfigurationsdatei
 //
-// Konfigurationsdatei (JSON, Felder doc, key, url, table, pollSec), gesucht in dieser Reihenfolge:
+// Konfigurationsdatei (JSON, Felder doc, url, table, pollSec, optional key), gesucht in dieser Reihenfolge:
 //   $GRIST_CONFIG, ~/.fussball-grist.json (empfohlen: liegt ausserhalb von OneDrive/Git), ~/.ballsport-grist.json (alter Name), ./grist.local.json
+//
+// Der API-Schlüssel steht nicht in dieser projekteigenen Datei: Ohne GRIST_KEY/Feld "key"
+// wird automatisch ~/.grist_api_key gelesen (eine Datei, die nur den Schlüssel enthält und
+// für alle oGraf-Projekte denselben Grist-Account bedient).
 //
 // Die Spalten werden über ihre BESCHRIFTUNG gefunden, nicht über die interne ID,
 // weil Grist aus "Start-Elf" die ID "Start_Elf" und aus "Kapitän" "Kapit_n" macht.
@@ -27,6 +31,10 @@ function readLocalConfig() {
   }
   return {};
 }
+function readSharedKey() {
+  try { return fs.readFileSync(path.join(os.homedir(), ".grist_api_key"), "utf8").trim(); }
+  catch (e) { if (e.code !== "ENOENT") console.error(`Gemeinsame Grist-Schlüsseldatei nicht lesbar: ${e.message}`); return ""; }
+}
 const L = readLocalConfig();
 
 const URL_ = String(process.env.GRIST_URL || L.url || "http://localhost:8484").replace(/\/+$/, "");
@@ -34,7 +42,7 @@ const DOC = process.env.GRIST_DOC || L.doc || "";
 const TABLE_CONFIGURED = process.env.GRIST_TABLE || L.table || "";
 let tableId = TABLE_CONFIGURED; // wird beim ersten Laden aufgelöst
 let TABLE_RESOLVED = false;
-const KEY = process.env.GRIST_KEY || L.key || "";
+const KEY = process.env.GRIST_KEY || L.key || readSharedKey();
 const POLL_SEC = Number(process.env.GRIST_POLL_SEC || L.pollSec || 0);
 
 const enabled = Boolean(DOC && KEY);
