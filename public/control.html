@@ -135,7 +135,7 @@ function render(st) {
   $("stp").textContent = "+" + st.stoppage.minutes;
   $("tabH").classList.toggle("on", st.select.team === "H"); $("tabA").classList.toggle("on", st.select.team === "A");
   const list = st.data.players.filter((p) => p.team === st.select.team);
-  $("players").innerHTML = list.map((p, i) => `<button class="${i === st.select.index ? "sel" : ""} ${p.starter ? "" : "bench"}" data-api="select/nr/${st.select.team}/${p.nr}">${esc(p.nr)} ${esc(p.last)}${p.captain ? " (C)" : ""}</button>`).join("");
+  $("players").innerHTML = list.map((p, i) => `<button class="${i === st.select.index ? "sel" : ""} ${p.starter ? "" : "bench"}" data-api="select/index/${st.select.team}/${i}">${esc(p.nr)} ${esc(p.last)}${p.captain ? " (C)" : ""}</button>`).join("");
   $("selName").textContent = st.select.label;
   $("pend").textContent = st.pendingOut ? "raus: " + st.pendingOut : "";
 }

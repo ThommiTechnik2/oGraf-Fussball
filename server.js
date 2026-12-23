@@ -190,7 +190,7 @@ function publicState() {
     select: { team: state.select.team, index: state.select.index, label: fmt(sel), player: sel },
     show: state.show,
     pendingOut: typeof pendingOut !== "undefined" && pendingOut ? fmt(pendingOut.p) : null,
-    events: state.events.slice(-20),
+    events: state.events, // alle: der Endstand braucht jedes Tor
     data,
   };
 }
@@ -338,6 +338,14 @@ app.get("/api/select/nr/:team/:nr", (req, res) => {
   const t = teamOf(req.params.team);
   const idx = roster(t).findIndex((p) => p.nr === Number(req.params.nr));
   if (idx < 0) return bad(res, "Spieler nicht gefunden");
+  state.select = { team: t, index: idx };
+  ok(res);
+});
+// Position in der Spielerliste statt Nummer (Stream Deck XL): geht auch, wenn im Kader Nummern fehlen
+app.get("/api/select/index/:team/:index", (req, res) => {
+  const t = teamOf(req.params.team);
+  const idx = Number(req.params.index);
+  if (!Number.isInteger(idx) || idx < 0 || idx >= roster(t).length) return bad(res, "Spieler nicht gefunden");
   state.select = { team: t, index: idx };
   ok(res);
 });
