@@ -52,6 +52,7 @@ Basis: `http://localhost:3000/api/`
 | `stoppage/adjust/1`, `stoppage/adjust/-1`, `stoppage/set/4`, `stoppage/toggle` | Nachspielzeit |
 | `select/step/1`, `select/step/-1` | Spieler weiter/zurück (Dial drehen) |
 | `select/toggle-team`, `select/team/H`, `select/nr/H/9` | Team wechseln, Spieler direkt wählen |
+| `select/index/H/0` | Spieler nach Position in der Liste wählen (ab 0), geht auch ohne Rückennummer |
 | `player/toggle` | Spielervorstellung (gewählter Spieler) |
 | `lowerthird/komm`, `komm2` (Komm + Experte), `experte`, `reporter`, `spieler`, `preset/<ID>` | Bauchbinden, 1–4 Spalten, Breite dynamisch (erneut senden = ausblenden); `lowerthird-off` |
 | `fulltime/final`, `fulltime/half`, `fulltime/off` | Endstand/Halbzeit mit Torschützen |
@@ -63,6 +64,10 @@ Basis: `http://localhost:3000/api/`
 | `hide-all` | alles ausblenden |
 | `reload` | Excel manuell neu laden |
 | `state` | kompletter Zustand als JSON |
+
+## Stream Deck XL
+
+Fertige Companion-Konfiguration mit 7 Seiten in `companion/`, siehe [Anleitung](companion/LIESMICH.md).
 
 ## Vorschlag Belegung Stream Deck +
 
